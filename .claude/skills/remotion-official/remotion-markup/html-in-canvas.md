@@ -2,13 +2,6 @@
 
 Renders children into a `<canvas>` so you can post-process them with the Canvas 2D API or WebGL.
 
-Only works in Chrome 149+ with the `chrome://flags/#canvas-draw-element` flag enabled.  
-Give the user a notice.
-
-## Nesting
-
-Nest `<HtmlInCanvas>` components only when `HtmlInCanvas.isNestingSupported()` returns `true` (Chrome 157.0.8080.0 or newer with HTML-in-canvas enabled). Older browsers reject nesting.
-
 ## Enabling WebGL during renders
 
 If you make use of WebGL during renders, you need to enable it:
@@ -97,7 +90,9 @@ export const Blur = () => {
 
 ## WebGL effects
 
-For WebGL, set up the context, program, and texture in `onInit` and return a cleanup function. Allocate the texture with `gl.texImage2D(..., null)` when `elementImage` changes size. Inside `onPaint`, upload with `gl.texElementSubImage2D(gl.TEXTURE_2D, 0, 0, 0, elementImage)` and draw. Older Chromium versions only expose `gl.texElementImage2D()`; use it when the new method is absent.
+In `onInit`, create the WebGL2 context, program and texture, and return a cleanup function. For a full-canvas texture, allocate storage with `gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, gl.drawingBufferWidth, gl.drawingBufferHeight)`.
+
+In `onPaint`, upload the frame with `gl.texElementSubImage2D(gl.TEXTURE_2D, 0, 0, 0, elementImage, {width: gl.drawingBufferWidth, height: gl.drawingBufferHeight})` before drawing.
 
 For a fully working minimal example, see https://github.com/remotion-dev/remotion/blob/main/packages/docs/components/demos/HtmlInCanvasDocsDemoWebGL.tsx.
 
